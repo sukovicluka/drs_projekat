@@ -1,0 +1,17 @@
+# Okruženje i tajne
+.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+dist/
+
+# Editori i alati
+.vscode/
+.idea/
+*.log
