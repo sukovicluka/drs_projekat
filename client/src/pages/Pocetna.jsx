@@ -197,6 +197,10 @@ export default function Pocetna() {
               <p className="napomena">Imate pravo da objavljujete ribolovne lokacije na platformi.</p>
             </div>
           </div>
+          <div className="akcije">
+            <Link to="/lokacije/nova" className="dugme"><Ikona ime="plus" velicina={18} /> Nova lokacija</Link>
+            <Link to="/lokacije" className="dugme sekundarno">Sve lokacije</Link>
+          </div>
         </section>
       )}
 

@@ -7,6 +7,14 @@ export function AuthProvider({ children }) {
   const [korisnik, setKorisnik] = useState(null)
   // Ako postoji sačuvan token, korisnik se prvo učitava sa servera
   const [ucitava, setUcitava] = useState(() => Boolean(token.procitaj()))
+  // Menja se pri svakoj izmeni profila, da bi se slika profila ponovo učitala
+  const [verzijaSlike, setVerzijaSlike] = useState(() => Date.now())
+
+  // Posle izmene profila korisnik se postavlja direktno iz odgovora servera
+  const azuriraj = useCallback((k) => {
+    setKorisnik(k)
+    setVerzijaSlike(Date.now())
+  }, [])
 
   // Osvežava podatke o korisniku sa servera (npr. posle promene uloge)
   const osvezi = useCallback(async () => {
@@ -48,7 +56,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ korisnik, ucitava, prijavi, odjavi, osvezi }}>
+    <AuthContext.Provider value={{ korisnik, ucitava, prijavi, odjavi, osvezi, azuriraj, verzijaSlike }}>
       {children}
     </AuthContext.Provider>
   )

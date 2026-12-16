@@ -55,12 +55,19 @@ def validiraj_korisnicke_podatke(podaci, sa_lozinkom=True):
         greske["pol"] = "Pol mora biti 'muski' ili 'zenski'."
 
     if sa_lozinkom:
-        lozinka = podaci.get("lozinka")
-        if not isinstance(lozinka, str) or len(lozinka) < 8:
-            greske["lozinka"] = "Lozinka mora imati najmanje 8 karaktera."
-        elif len(lozinka) > 128:
-            greske["lozinka"] = "Lozinka može imati najviše 128 karaktera."
-        elif not re.search(r"[A-Za-z]", lozinka) or not re.search(r"\d", lozinka):
-            greske["lozinka"] = "Lozinka mora sadržati bar jedno slovo i bar jednu cifru."
+        greska = greska_lozinke(podaci.get("lozinka"))
+        if greska:
+            greske["lozinka"] = greska
 
     return greske
+
+
+def greska_lozinke(lozinka):
+    """Pravila za lozinku (registracija i promena lozinke). Vraća poruku greške ili None."""
+    if not isinstance(lozinka, str) or len(lozinka) < 8:
+        return "Lozinka mora imati najmanje 8 karaktera."
+    if len(lozinka) > 128:
+        return "Lozinka može imati najviše 128 karaktera."
+    if not re.search(r"[A-Za-z]", lozinka) or not re.search(r"\d", lozinka):
+        return "Lozinka mora sadržati bar jedno slovo i bar jednu cifru."
+    return None

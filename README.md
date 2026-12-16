@@ -68,6 +68,8 @@ npm install
 npm run dev
 ```
 
+Seed pravi i šifarnike (vrste ribe, oznake lokacija) i šest test lokacija sa ocenama, omiljenima i komentarima.
+
 Nova migracija posle izmene modela: `pipenv run flask --app wsgi db migrate -m "opis"`, pa `db upgrade`.
 
 ## Test nalozi (seed.py)
@@ -76,6 +78,7 @@ Nova migracija posle izmene modela: `pipenv run flask --app wsgi db migrate -m "
 |---|---|---|
 | admin@ribolov.rs | Admin123! | admin |
 | petar@test.rs | Test1234 | autor |
+| ana@test.rs | Test1234 | autor |
 | marko@test.rs | Test1234 | ribolovac |
 | jelena@test.rs | Test1234 | ribolovac |
 
@@ -99,12 +102,44 @@ Greške se vraćaju kao `{"error": "poruka"}`, a greške validacije dodatno sadr
 | POST | `/auth/login` | svi | prijava, vraća JWT |
 | POST | `/auth/logout` | prijavljeni | odjava (token na crnu listu) |
 | GET | `/auth/me` | prijavljeni | podaci prijavljenog korisnika |
+| PUT | `/users/me` | prijavljeni | izmena sopstvenog profila (sva polja iz registracije, bez lozinke i uloge) |
+| PUT | `/users/me/lozinka` | prijavljeni | promena lozinke `{"stara_lozinka": "...", "nova_lozinka": "..."}` |
+| PUT | `/users/me/slika` | prijavljeni | slika profila (multipart polje `slika`, JPG/PNG/GIF/WEBP, najviše 2 MB) |
+| DELETE | `/users/me/slika` | prijavljeni | uklanjanje slike profila |
+| GET | `/users/<id>/slika` | svi | slika profila (javna, jer je `<img>` učitava bez JWT zaglavlja) |
+| GET | `/locations/sifarnici` | prijavljeni | vrste ribe i dodatne oznake (za formu lokacije) |
+| GET | `/locations?omiljene=1&autor_id=` | prijavljeni | lista lokacija (opciono samo omiljene ili lokacije jednog autora) |
+| GET | `/locations/<id>` | prijavljeni | detalji lokacije, sa prosečnom ocenom, sopstvenom ocenom i oznakom omiljene |
+| POST | `/locations` | autor | nova lokacija (multipart: `podaci` kao JSON i obavezna `slika`) |
+| PUT | `/locations/<id>` | autor te lokacije | izmena (multipart: `podaci` kao JSON, `slika` opciono) |
+| DELETE | `/locations/<id>` | autor te lokacije | brisanje lokacije (sa ocenama, omiljenima i komentarima) |
+| GET | `/locations/<id>/slika` | svi | slika lokacije |
+| PUT | `/locations/<id>/ocena` | ribolovac, autor (ne autor te lokacije) | ocena `{"ocena": 1-5}`, ponovno slanje menja postojeću ocenu |
+| POST / DELETE | `/locations/<id>/omiljene` | ribolovac, autor | dodavanje u omiljene i uklanjanje iz omiljenih |
+| GET | `/locations/<id>/komentari` | prijavljeni | komentari lokacije, najnoviji prvi |
+| POST | `/locations/<id>/komentari` | ribolovac, autor | komentar (multipart: `naslov`, `tekst`, opciono `slika` ulova) |
+| GET | `/locations/komentari/<id>/slika` | svi | slika ulova iz komentara |
 | POST | `/role-requests` | ribolovac | zahtev za ulogu autora |
 | GET | `/role-requests/moj` | prijavljeni | poslednji sopstveni zahtev |
 | GET | `/admin/users` | admin | lista svih korisnika |
 | DELETE | `/admin/users/<id>` | admin | brisanje korisničkog naloga |
 | GET | `/admin/role-requests?status=` | admin | lista zahteva (`na_cekanju`, `odobren`, `odbijen`) |
 | PUT | `/admin/role-requests/<id>` | admin | odluka `{"odluka": "odobren"/"odbijen", "razlog": "..."}` |
+
+### Ribolovne lokacije: pravila i odluke
+
+- Lokaciju objavljuje samo korisnik sa ulogom `autor`. Menja je i briše isključivo autor te lokacije.
+- Koordinate su obavezne: latitude od -90 do 90, longitude od -180 do 180.
+- Tip vode se bira sa liste (reka, jezero, kanal, more, šljunkara, ostalo). Težina može biti početnik, srednji ili napredni.
+  Ciljna riba je jedna ili više vrsta iz šifarnika. Sezona i doba dana su jedna ili više vrednosti.
+  Preporučeni broj ribolovaca je od 1 do 50.
+- Slika lokacije je obavezna pri objavi (specifikacija kao opcionu navodi samo sliku ulova). Pri izmeni je nova slika opciona.
+- Slike se čuvaju u bazi (BLOB). Dozvoljeni su JPG, PNG, GIF i WEBP do 2 MB, a tip se proverava po sadržaju fajla.
+- Ocenjuju ostali korisnici, ocenom od 1 do 5. Autor ne ocenjuje sopstvenu lokaciju, a jedan korisnik ima jednu ocenu po lokaciji.
+- Ocenjivanje, omiljene i komentari su za ribolovce i autore. Administrator lokacije samo pregleda.
+- **Brisanje autora:** kada administrator obriše nalog autora, brišu se i sve njegove lokacije,
+  zajedno sa ocenama, omiljenima i komentarima na njima (`ON DELETE CASCADE`). Brišu se i ocene, omiljene i komentari
+  koje je obrisani korisnik ostavio na tuđim lokacijama. Tako u bazi ne ostaju lokacije bez autora.
 
 ### WebSocket
 

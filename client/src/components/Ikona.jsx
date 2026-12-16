@@ -64,6 +64,22 @@ const PUTANJE = {
     </>
   ),
   stit: <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" />,
+  zvezda: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />,
+  srce: <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  slika: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M20.5 16l-5-5-8.5 8" />
+    </>
+  ),
+  komentar: (
+    <>
+      <path d="M4 5h16v11H10l-4.5 3.5V16H4z" />
+      <path d="M8 9.5h8M8 12.5h5" />
+    </>
+  ),
 }
 
 export default function Ikona({ ime, velicina = 20, className = '' }) {

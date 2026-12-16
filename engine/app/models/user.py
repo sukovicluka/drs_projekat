@@ -29,8 +29,9 @@ class User(db.Model):
     broj = db.Column(db.String(10), nullable=False)
     uloga = db.Column(db.String(20), nullable=False, default=Uloga.RIBOLOVAC)
 
-    # Slika profila se čuva u bazi kao BLOB (dozvoljeno prema odgovoru asistenta)
-    slika = db.Column(db.LargeBinary().with_variant(LONGBLOB(), "mysql"), nullable=True)
+    # Slika profila se čuva u bazi kao BLOB (dozvoljeno prema odgovoru asistenta).
+    # Učitava se tek kada se traži, a ne uz svaki upit nad korisnicima
+    slika = db.deferred(db.Column(db.LargeBinary().with_variant(LONGBLOB(), "mysql"), nullable=True))
     slika_tip = db.Column(db.String(50), nullable=True)
 
     datum_registracije = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
@@ -38,6 +39,12 @@ class User(db.Model):
     zahtevi = db.relationship(
         "RoleRequest",
         back_populates="korisnik",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    lokacije = db.relationship(
+        "Location",
+        back_populates="autor",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
@@ -61,6 +68,6 @@ class User(db.Model):
             "ulica": self.ulica,
             "broj": self.broj,
             "uloga": self.uloga,
-            "ima_sliku": self.slika is not None,
+            "ima_sliku": self.slika_tip is not None,
             "datum_registracije": self.datum_registracije.isoformat(),
         }

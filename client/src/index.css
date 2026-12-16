@@ -1289,3 +1289,621 @@ textarea {
     padding: 1.25rem 1rem 3rem;
   }
 }
+
+/* ==========================================================
+   Profil korisnika
+   ========================================================== */
+img.avatar {
+  object-fit: cover;
+  background: var(--pesak-2);
+}
+
+.nalog-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.nalog-link:hover {
+  background: var(--pesak-2);
+}
+
+.profil {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.profil-zaglavlje {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.profil-osnovno {
+  flex: 1;
+  min-width: 0;
+}
+
+.profil-osnovno h2 {
+  margin: 0.5rem 0 0.15rem;
+  font-size: 1.6rem;
+}
+
+.profil-osnovno .napomena {
+  margin: 0 0 1rem;
+}
+
+.profil-osnovno .pomoc {
+  margin: 0.6rem 0 0;
+}
+
+.profil-osnovno .poruka {
+  margin: 0.75rem 0 0;
+}
+
+.kartica-naslov {
+  flex: 1;
+}
+
+form .pomoc + .akcije,
+form .pomoc + .poruka {
+  margin-top: 1rem;
+}
+
+.kartica-naslov h2 {
+  margin-bottom: 0.1rem;
+}
+
+.kartica-naslov .napomena {
+  margin: 0;
+}
+
+.podaci-lista {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.podaci-lista dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--siva-svetla);
+}
+
+.podaci-lista dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .profil-zaglavlje {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .profil-osnovno .akcije {
+    justify-content: center;
+  }
+
+  .podaci-lista {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================
+   Ribolovne lokacije
+   ========================================================== */
+.traka-filtera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.traka-filtera .filteri {
+  margin-bottom: 0;
+}
+
+.filteri-desno {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filteri-desno select {
+  width: auto;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+}
+
+.filteri-desno .pretraga {
+  width: 260px;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.mreza-lokacija {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.1rem;
+}
+
+.kartica-lokacije {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--kartica);
+  border: 1px solid var(--ivica);
+  border-radius: var(--radijus);
+  overflow: hidden;
+  box-shadow: var(--senka);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.kartica-lokacije:hover {
+  box-shadow: var(--senka-jaca);
+  transform: translateY(-2px);
+}
+
+.kartica-lokacije-slika {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--pesak-2);
+}
+
+.kartica-lokacije-slika img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.oznaka-vode {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(11 42 60 / 0.75);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.kartica-lokacije-slika .oznaka-vode {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.dugme-srce {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--siva);
+  cursor: pointer;
+  box-shadow: var(--senka);
+  transition: color 0.15s, transform 0.1s;
+}
+
+.dugme-srce:hover {
+  color: var(--mamac);
+}
+
+.dugme-srce:active {
+  transform: scale(0.92);
+}
+
+.dugme-srce.aktivno,
+.srce-puno {
+  color: var(--mamac);
+}
+
+.dugme-srce.aktivno .ikona,
+.srce-puno {
+  fill: currentColor;
+}
+
+.kartica-lokacije-telo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.kartica-lokacije-telo h3 {
+  margin: 0;
+}
+
+.kartica-lokacije-telo h3 a {
+  color: var(--tekst);
+  text-decoration: none;
+}
+
+.kartica-lokacije-telo h3 a:hover {
+  color: var(--jezero);
+}
+
+.kartica-lokacije-telo p {
+  margin: 0;
+}
+
+.kartica-lokacije-dno {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto !important;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--pesak-2);
+  font-size: 0.85rem;
+}
+
+.kartica-lokacije-dno span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ocena-red {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.ocena-red .tezina {
+  margin-left: auto;
+}
+
+.vrste-tekst {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.vrste-tekst .ikona {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.tezina {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tezina.pocetnik {
+  background: var(--uspeh-svetli);
+  color: var(--uspeh);
+}
+
+.tezina.srednji {
+  background: var(--info-svetli);
+  color: var(--info);
+}
+
+.tezina.napredni {
+  background: var(--mamac-svetli);
+  color: var(--mamac-tamni);
+}
+
+.oznake {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.oznaka {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--tirkiz-svetli);
+  color: var(--tirkiz);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.oznake.veliko .oznaka {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.oznaka.riba {
+  background: var(--info-svetli);
+  color: var(--jezero);
+}
+
+/* Zvezdice za ocenu */
+.zvezdice {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--ivica);
+}
+
+.zvezdice .ikona.puna {
+  color: #e8a23b;
+  fill: currentColor;
+}
+
+.zvezdice.izbor button {
+  display: grid;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--ivica);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.zvezdice.izbor button:hover {
+  transform: scale(1.15);
+}
+
+.zvezdice.izbor button:disabled {
+  cursor: default;
+  transform: none;
+}
+
+/* Detalji lokacije */
+.link-nazad {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.lokacija-hero {
+  position: relative;
+  border-radius: var(--radijus);
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: var(--senka);
+  background: var(--dubina);
+}
+
+.lokacija-hero img {
+  display: block;
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+}
+
+.lokacija-hero-tekst {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3rem 1.75rem 1.5rem;
+  background: linear-gradient(transparent, rgb(11 42 60 / 0.85));
+  color: #fff;
+}
+
+.lokacija-hero-tekst h1 {
+  margin: 0.5rem 0 0.25rem;
+  color: #fff;
+}
+
+.lokacija-hero-tekst p {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.akcije-vlasnika {
+  margin-bottom: 1rem;
+}
+
+.lokacija-raspored {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.lokacija-raspored aside {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.panel-ocena {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel-ocena .napomena,
+.panel-ocena .poruka {
+  margin: 0;
+}
+
+.ocena-velika {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ocena-velika > strong {
+  font-family: var(--font-naslov);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.ocena-velika > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.moja-ocena {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pesak-2);
+}
+
+.centar {
+  text-align: center;
+}
+
+.razmak-gore {
+  margin-top: 1.25rem;
+}
+
+.tekst-blok {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* Komentari */
+.forma-komentara {
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--pesak-2);
+}
+
+.forma-komentara textarea {
+  resize: vertical;
+}
+
+.lista-komentara {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.komentar {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.komentar-telo {
+  flex: 1;
+  min-width: 0;
+}
+
+.komentar-meta {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.komentar-telo h4 {
+  margin: 0.3rem 0 0.15rem;
+  font-size: 1rem;
+}
+
+.komentar-telo p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.slika-ulova {
+  display: block;
+  max-width: 280px;
+  max-height: 220px;
+  margin-top: 0.6rem;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--ivica);
+}
+
+.ucitavanje.malo {
+  min-height: 80px;
+}
+
+/* Forma lokacije */
+.forma-lokacije {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.forma-lokacije textarea {
+  resize: vertical;
+}
+
+.izbor-cipova {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.izbor-cipova .cip {
+  padding: 0.4rem 0.9rem;
+}
+
+.izbor-slike {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.izbor-slike img,
+.izbor-slike-prazno {
+  width: 220px;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--ivica);
+}
+
+.izbor-slike-prazno {
+  display: grid;
+  place-items: center;
+  background: var(--pesak-2);
+  color: var(--siva-svetla);
+}
+
+@media (max-width: 860px) {
+  .lokacija-raspored {
+    grid-template-columns: 1fr;
+  }
+
+  .lokacija-raspored aside {
+    position: static;
+    order: -1;
+  }
+
+  .lokacija-hero img {
+    height: 240px;
+  }
+}
+
+@media (max-width: 640px) {
+  .izbor-slike {
+    flex-direction: column;
+  }
+
+  .izbor-slike img,
+  .izbor-slike-prazno {
+    width: 100%;
+  }
+}

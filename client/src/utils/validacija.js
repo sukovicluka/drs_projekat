@@ -58,3 +58,24 @@ export function validirajKorisnika(podaci, saLozinkom = true) {
 
   return greske
 }
+
+export function validirajPromenuLozinke({ stara_lozinka, nova_lozinka, potvrda_lozinke }) {
+  const greske = {}
+  if (!stara_lozinka) greske.stara_lozinka = 'Unesite trenutnu lozinku.'
+  const greskaLozinke = validirajLozinku(nova_lozinka)
+  if (greskaLozinke) greske.nova_lozinka = greskaLozinke
+  else if (nova_lozinka === stara_lozinka) greske.nova_lozinka = 'Nova lozinka mora se razlikovati od trenutne.'
+  if (nova_lozinka !== potvrda_lozinke) greske.potvrda_lozinke = 'Lozinke se ne poklapaju.'
+  return greske
+}
+
+// Ista ograničenja kao na serveru: JPG, PNG, GIF ili WEBP, najviše 2 MB
+const DOZVOLJENI_TIPOVI_SLIKE = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+export const MAKS_VELICINA_SLIKE = 2 * 1024 * 1024
+
+export function validirajSliku(fajl) {
+  if (!fajl) return 'Izaberite sliku.'
+  if (!DOZVOLJENI_TIPOVI_SLIKE.includes(fajl.type)) return 'Dozvoljeni formati slike su JPG, PNG, GIF i WEBP.'
+  if (fajl.size > MAKS_VELICINA_SLIKE) return 'Slika može imati najviše 2 MB.'
+  return null
+}
