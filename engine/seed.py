@@ -272,6 +272,7 @@ def main():
     from app import create_app
     from app.extensions import db
     from app.models import Catch, Comment, Favorite, FishSpecies, Location, Rating, Tag, Uloga, User
+    from app.services import top_liste
 
     app = create_app()
     with app.app_context():
@@ -306,6 +307,8 @@ def main():
 
         napravi_sifarnike(db, FishSpecies, Tag)
         napravi_lokacije(db, (User, Location, FishSpecies, Tag, Rating, Favorite, Comment, Catch))
+        # Podaci su upisani mimo ruta, pa se keš ovde ručno briše
+        top_liste.ponisti_sve()
 
 
 if __name__ == "__main__":

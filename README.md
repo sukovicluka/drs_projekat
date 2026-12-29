@@ -161,6 +161,8 @@ Greške se vraćaju kao `{"error": "poruka"}`, a greške validacije dodatno sadr
 | GET | `/locations/<id>/komentari` | prijavljeni | komentari lokacije, najnoviji prvi |
 | POST | `/locations/<id>/komentari` | ribolovac, autor | komentar (multipart: `naslov`, `tekst`, opciono `slika` ulova) |
 | GET | `/locations/komentari/<id>/slika` | svi | slika ulova iz komentara |
+| GET | `/top/lokacije` | prijavljeni | pet najpopularnijih lokacija (iz keša) |
+| GET | `/top/autori` | prijavljeni | pet najbolje ocenjenih autora (iz keša) |
 | POST | `/role-requests` | ribolovac | zahtev za ulogu autora |
 | GET | `/role-requests/moj` | prijavljeni | poslednji sopstveni zahtev |
 | GET | `/admin/users` | admin | lista svih korisnika |
@@ -195,10 +197,32 @@ Administratori su u sobi `admin` i primaju događaje `novi_zahtev` i `zahtev_obr
 | `prijava:neuspeh:<email>` | 15 min | broj neuspešnih prijava |
 | `prijava:blokada:<email>` | 15 min | blokada posle 3 neuspešne prijave |
 | `jwt:crna_lista:<jti>` | preostalo trajanje tokena | odjavljeni tokeni |
+| `kes:top:lokacije` | 5 min | pet najpopularnijih lokacija |
+| `kes:top:autori` | 5 min | pet najbolje ocenjenih autora |
 
 JWT token traje 60 minuta. To je dovoljno za jednu sesiju rada, a dovoljno kratko da ukraden token
 brzo postane neupotrebljiv. Ključ na crnoj listi živi tačno onoliko koliko bi token još važio,
 pa se Redis sam čisti.
+
+### Keširanje i invalidacija
+
+Koristi se cache-aside pristup (`services/kes.py`): podatak se prvo traži u Redis-u, a ako ga nema,
+računa se iz baze i upisuje sa TTL-om. Keš se briše odmah posle uspešnog upisa u bazu, pa sledeći zahtev
+dobija sveže podatke. TTL od 5 minuta (`KES_TOP_LISTE_SEKUNDI`) je dodatna zaštita: ako se keš upiše baš u trenutku
+promene, zastareo podatak ostaje najviše toliko.
+
+| Promena | Lokacije | Autori |
+|---|---|---|
+| dodavanje, izmena ili brisanje lokacije | briše se | briše se |
+| nova ili izmenjena ocena | briše se | briše se |
+| dodavanje u omiljene i uklanjanje iz omiljenih | briše se | – |
+| izmena podataka na profilu | briše se | briše se |
+| promena slike profila | – | briše se |
+| brisanje korisničkog naloga | briše se | briše se |
+
+- **Najpopularnije lokacije** se rangiraju po prosečnoj oceni, a pri istoj oceni po broju omiljenih.
+- **Ocena autora** je srednja vrednost prosečnih ocena njegovih ocenjenih lokacija. Svaka ocenjena lokacija vredi jednako,
+  a neocenjene se ne računaju. Pri istoj oceni prednost ima autor sa više dobijenih ocena.
 
 ## Procesi
 

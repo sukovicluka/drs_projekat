@@ -7,6 +7,7 @@ from sqlalchemy.orm import selectinload, undefer
 
 from ..extensions import db
 from ..models import Comment, Favorite, FishSpecies, Location, Rating, Tag, Uloga
+from ..services import top_liste
 from ..services.lokacije import (
     primeni_podatke,
     statistika_lokacija,
@@ -117,6 +118,7 @@ def kreiraj_lokaciju():
     primeni_podatke(lokacija, ocisceno)
     db.session.add(lokacija)
     db.session.commit()
+    top_liste.ponisti_sve()
     return {"poruka": "Lokacija je objavljena.", "lokacija": _detalji(lokacija)}, 201
 
 
@@ -149,6 +151,7 @@ def izmeni_lokaciju(lokacija_id):
     if nova_slika:
         lokacija.slika, lokacija.slika_tip = nova_slika
     db.session.commit()
+    top_liste.ponisti_sve()
     return {"poruka": "Izmene su sačuvane.", "lokacija": _detalji(lokacija)}
 
 
@@ -163,6 +166,7 @@ def obrisi_lokaciju(lokacija_id):
 
     db.session.delete(lokacija)
     db.session.commit()
+    top_liste.ponisti_sve()
     return {"poruka": "Lokacija je obrisana."}
 
 
@@ -200,6 +204,7 @@ def oceni_lokaciju(lokacija_id):
     except IntegrityError:
         db.session.rollback()
         return {"error": "Ocena je već zabeležena, pokušajte ponovo."}, 409
+    top_liste.ponisti_sve()
 
     return {"poruka": "Ocena je sačuvana.", "lokacija": _detalji(lokacija)}
 
@@ -217,6 +222,8 @@ def dodaj_u_omiljene(lokacija_id):
         except IntegrityError:
             # Istovremeni dupli zahtev: lokacija je već u omiljenima
             db.session.rollback()
+        # Broj omiljenih utiče samo na listu lokacija, ne i na ocene autora
+        top_liste.ponisti_lokacije()
     return {"poruka": "Lokacija je dodata u omiljene.", "lokacija": _detalji(lokacija)}
 
 
@@ -230,6 +237,7 @@ def ukloni_iz_omiljenih(lokacija_id):
     if omiljena:
         db.session.delete(omiljena)
         db.session.commit()
+        top_liste.ponisti_lokacije()
     return {"poruka": "Lokacija je uklonjena iz omiljenih.", "lokacija": _detalji(lokacija)}
 
 

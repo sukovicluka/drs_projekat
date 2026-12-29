@@ -3,6 +3,7 @@ from flask_jwt_extended import current_user, jwt_required
 
 from ..extensions import db
 from ..models import User
+from ..services import top_liste
 from ..utils.slike import GreskaSlike, posalji_sliku, procitaj_sliku
 from ..utils.validacija import greska_lozinke, parsiraj_datum, validiraj_korisnicke_podatke
 
@@ -33,6 +34,8 @@ def izmeni_profil():
     current_user.ulica = podaci["ulica"].strip()
     current_user.broj = podaci["broj"].strip()
     db.session.commit()
+    # Ime autora se prikazuje u obe top liste
+    top_liste.ponisti_sve()
 
     return {"poruka": "Profil je sačuvan.", "korisnik": current_user.to_dict()}
 
@@ -75,6 +78,7 @@ def postavi_sliku():
     current_user.slika = sadrzaj
     current_user.slika_tip = tip
     db.session.commit()
+    top_liste.ponisti_autore()
     return {"poruka": "Slika profila je sačuvana.", "korisnik": current_user.to_dict()}
 
 
@@ -84,6 +88,7 @@ def obrisi_sliku():
     current_user.slika = None
     current_user.slika_tip = None
     db.session.commit()
+    top_liste.ponisti_autore()
     return {"poruka": "Slika profila je uklonjena.", "korisnik": current_user.to_dict()}
 
 

@@ -3,6 +3,7 @@ from flask_jwt_extended import current_user
 
 from ..extensions import db
 from ..models import RoleRequest, StatusZahteva, Uloga, User
+from ..services import top_liste
 from ..services.zahtevi_za_ulogu import GreskaZahteva, obradi_zahtev
 from ..utils.dekoratori import role_required
 
@@ -27,6 +28,8 @@ def obrisi_korisnika(korisnik_id):
 
     db.session.delete(korisnik)
     db.session.commit()
+    # Sa korisnikom se brišu i njegove lokacije, ocene i omiljene
+    top_liste.ponisti_sve()
     return {"poruka": "Korisnički nalog je obrisan."}
 
 
