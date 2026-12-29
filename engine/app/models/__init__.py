@@ -12,6 +12,7 @@ from .location import (
     Tezina,
     TipVode,
 )
+from .catch import Catch
 
 __all__ = [
     "User",
@@ -24,6 +25,7 @@ __all__ = [
     "Rating",
     "Favorite",
     "Comment",
+    "Catch",
     "TipVode",
     "Tezina",
     "SEZONE",

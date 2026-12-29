@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-Seed pravi i šifarnike (vrste ribe, oznake lokacija) i šest test lokacija sa ocenama, omiljenima i komentarima.
+Seed pravi i šifarnike (vrste ribe, oznake lokacija) i šest test lokacija sa ocenama, omiljenima, komentarima i ulovima.
 
 Nova migracija posle izmene modela: `pipenv run flask --app wsgi db migrate -m "opis"`, pa `db upgrade`.
 
@@ -180,7 +180,7 @@ Greške se vraćaju kao `{"error": "poruka"}`, a greške validacije dodatno sadr
 - Ocenjuju ostali korisnici, ocenom od 1 do 5. Autor ne ocenjuje sopstvenu lokaciju, a jedan korisnik ima jednu ocenu po lokaciji.
 - Ocenjivanje, omiljene i komentari su za ribolovce i autore. Administrator lokacije samo pregleda.
 - **Brisanje autora:** kada administrator obriše nalog autora, brišu se i sve njegove lokacije,
-  zajedno sa ocenama, omiljenima i komentarima na njima (`ON DELETE CASCADE`). Brišu se i ocene, omiljene i komentari
+  zajedno sa ocenama, omiljenima, komentarima i ulovima na njima (`ON DELETE CASCADE`). Brišu se i ocene, omiljene, komentari i ulovi
   koje je obrisani korisnik ostavio na tuđim lokacijama. Tako u bazi ne ostaju lokacije bez autora.
 
 ### WebSocket

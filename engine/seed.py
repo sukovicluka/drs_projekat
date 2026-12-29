@@ -5,6 +5,7 @@ Pokretanje: python seed.py (može više puta, postojeći podaci se preskaču).
 import struct
 import zlib
 from datetime import date
+from decimal import Decimal
 
 VRSTE_RIBE = (
     "Amur", "Babuška", "Bandar", "Bucov", "Brancin", "Cipal", "Deverika", "Grgeč", "Kečiga", "Klen",
@@ -183,6 +184,18 @@ TEST_KOMENTARI = (
      "Ujutru su bile aktivne, najbolje na srebrni blinker od 8 g."),
 )
 
+# (email korisnika, naziv lokacije, vrsta ribe, težina u kg, dužina u cm, datum ulova)
+TEST_ULOVI = (
+    ("marko@test.rs", "Dunav kod Banatske Palanke", "Som", "12.00", "118.0", date(2026, 9, 12)),
+    ("jelena@test.rs", "Dunav kod Banatske Palanke", "Smuđ", "3.40", "68.5", date(2026, 10, 3)),
+    ("petar@test.rs", "Dunav kod Banatske Palanke", "Šaran", "7.80", "74.0", date(2026, 6, 20)),
+    ("marko@test.rs", "Savsko jezero, Beograd", "Šaran", "4.25", "61.0", date(2026, 5, 17)),
+    ("jelena@test.rs", "Kanal DTD kod Kaća", "Amur", "9.10", "86.0", date(2026, 8, 8)),
+    ("marko@test.rs", "Zlatarsko jezero", "Pastrmka", "1.35", "47.5", date(2026, 4, 25)),
+    ("ana@test.rs", "Šljunkara kod Kovina", "Šaran", "5.60", "66.0", date(2026, 5, 30)),
+    ("petar@test.rs", "Bokokotorski zaliv, Herceg Novi", "Brancin", "2.70", "62.0", date(2026, 11, 14)),
+)
+
 
 def napravi_sifarnike(db, FishSpecies, Tag):
     for naziv in VRSTE_RIBE:
@@ -195,7 +208,7 @@ def napravi_sifarnike(db, FishSpecies, Tag):
 
 
 def napravi_lokacije(db, modeli):
-    User, Location, FishSpecies, Tag, Rating, Favorite, Comment = modeli
+    User, Location, FishSpecies, Tag, Rating, Favorite, Comment, Catch = modeli
     korisnik = {u.email: u for u in User.query.all()}
 
     for podaci in TEST_LOKACIJE:
@@ -240,13 +253,25 @@ def napravi_lokacije(db, modeli):
             continue
         if not Comment.query.filter_by(korisnik_id=k.id, lokacija_id=l.id, naslov=naslov).first():
             db.session.add(Comment(korisnik_id=k.id, lokacija_id=l.id, naslov=naslov, tekst=tekst))
+    for email, naziv, naziv_vrste, tezina, duzina, datum in TEST_ULOVI:
+        k, l = par(email, naziv)
+        vrsta = FishSpecies.query.filter_by(naziv=naziv_vrste).first()
+        if k is None or l is None or vrsta is None:
+            continue
+        if not Catch.query.filter_by(
+            korisnik_id=k.id, lokacija_id=l.id, vrsta_id=vrsta.id, datum_ulova=datum
+        ).first():
+            db.session.add(Catch(
+                korisnik_id=k.id, lokacija_id=l.id, vrsta_id=vrsta.id,
+                tezina_kg=Decimal(tezina), duzina_cm=Decimal(duzina), datum_ulova=datum,
+            ))
     db.session.commit()
 
 
 def main():
     from app import create_app
     from app.extensions import db
-    from app.models import Comment, Favorite, FishSpecies, Location, Rating, Tag, Uloga, User
+    from app.models import Catch, Comment, Favorite, FishSpecies, Location, Rating, Tag, Uloga, User
 
     app = create_app()
     with app.app_context():
@@ -280,7 +305,7 @@ def main():
         db.session.commit()
 
         napravi_sifarnike(db, FishSpecies, Tag)
-        napravi_lokacije(db, (User, Location, FishSpecies, Tag, Rating, Favorite, Comment))
+        napravi_lokacije(db, (User, Location, FishSpecies, Tag, Rating, Favorite, Comment, Catch))
 
 
 if __name__ == "__main__":

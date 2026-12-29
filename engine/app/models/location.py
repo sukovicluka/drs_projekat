@@ -43,7 +43,7 @@ lokacija_oznake = db.Table(
 
 
 class FishSpecies(db.Model):
-    """Šifarnik vrsta ribe (koristi se za ciljnu ribu lokacije)."""
+    """Šifarnik vrsta ribe (koristi se za ciljnu ribu lokacije i dnevnik ulova)."""
 
     __tablename__ = "fish_species"
 
@@ -71,7 +71,7 @@ class Location(db.Model):
     __tablename__ = "locations"
 
     id = db.Column(db.Integer, primary_key=True)
-    # Brisanjem autora brišu se i njegove lokacije (sa ocenama, omiljenima i komentarima)
+    # Brisanjem autora brišu se i njegove lokacije (sa ocenama, omiljenima, komentarima i ulovima)
     autor_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -101,6 +101,7 @@ class Location(db.Model):
     ocene = db.relationship("Rating", back_populates="lokacija", cascade="all, delete-orphan", passive_deletes=True)
     omiljene = db.relationship("Favorite", back_populates="lokacija", cascade="all, delete-orphan", passive_deletes=True)
     komentari = db.relationship("Comment", back_populates="lokacija", cascade="all, delete-orphan", passive_deletes=True)
+    ulovi = db.relationship("Catch", back_populates="lokacija", cascade="all, delete-orphan", passive_deletes=True)
 
     def to_dict(self, statistika=None):
         """Osnovni podaci za listu; statistika je rečnik sa prosečnom ocenom i brojevima."""
