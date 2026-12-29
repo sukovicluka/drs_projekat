@@ -84,12 +84,54 @@ Nova migracija posle izmene modela: `pipenv run flask --app wsgi db migrate -m "
 
 ## Pokretanje na više računara
 
-Svaka komponenta dobija adrese ostalih kroz env promenljive:
+Projekat se klonira na sva tri računara, koji moraju biti u istoj mreži. Primer adresa:
 
-- računar sa bazom (i Redis-om): `docker compose up -d db redis`
-- računar sa Engine-om: u `engine/.env` upisati `DATABASE_URL` i `REDIS_URL` sa IP adresom računara sa bazom,
-  a `CORS_ORIGINS` sa adresom klijenta
-- računar sa klijentom: `VITE_API_URL` (ili `ENGINE_URL` u `.env` pri Docker build-u) sa IP adresom Engine-a
+| Računar | Komponente | Primer IP adrese | Portovi koji moraju biti dostupni |
+|---|---|---|---|
+| 1 | MySQL i Redis | 192.168.1.10 | 3307, 6380 |
+| 2 | Engine | 192.168.1.11 | 5000 |
+| 3 | Client | 192.168.1.12 | 3000 |
+
+Prave adrese se dobijaju komandom `ipconfig` (Windows) ili `ip addr` (Linux). Na svakom računaru se podešava
+`.env` u korenu projekta (kopija `.env.example`), a komande se pokreću ovim redom.
+
+**Računar 1 (baza i Redis)**
+
+```bash
+docker compose up -d db redis
+```
+
+**Računar 2 (Engine)**: pored `.env` u korenu potreban je i `engine/.env` (JWT i SMTP podaci).
+
+```
+# .env u korenu projekta
+DATABASE_URL=mysql+pymysql://root:root@192.168.1.10:3307/drs_ribolov
+REDIS_URL=redis://192.168.1.10:6380/0
+CLIENT_URL=http://192.168.1.12:3000
+```
+
+```bash
+docker compose up -d --build --no-deps engine
+```
+
+**Računar 3 (Client)**
+
+```
+# .env u korenu projekta
+ENGINE_URL=http://192.168.1.11:5000
+```
+
+```bash
+docker compose up -d --build --no-deps client
+```
+
+Aplikacija se otvara na adresi `http://192.168.1.12:3000`.
+
+- `--no-deps` sprečava da se na istom računaru pokrenu i servisi od kojih komponenta zavisi (npr. lokalna baza).
+- Lozinka u `DATABASE_URL` mora biti ista kao `MYSQL_ROOT_PASSWORD` na računaru sa bazom.
+- `CLIENT_URL` mora biti tačno adresa koja se otvara u pregledaču, inače CORS odbija zahteve i WebSocket konekciju.
+- `ENGINE_URL` se ugrađuje u klijent pri build-u, pa je posle promene adrese potreban ponovni `--build`.
+- Ako konekcija ne uspeva, proveriti da li zaštitni zid (firewall) propušta navedene portove.
 
 ## REST API
 
