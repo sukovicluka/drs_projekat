@@ -29,6 +29,10 @@ class Config:
     LOGIN_MAX_POKUSAJA = int(os.getenv("LOGIN_MAX_POKUSAJA", "3"))
     LOGIN_BLOKADA_SEKUNDI = int(os.getenv("LOGIN_BLOKADA_SEKUNDI", "900"))
 
+    # Keš top lista: 5 minuta. Promene ionako odmah brišu keš, a TTL je dodatna zaštita
+    # koja ograničava koliko dugo zastareo podatak može da ostane
+    KES_TOP_LISTE_SEKUNDI = int(os.getenv("KES_TOP_LISTE_SEKUNDI", "300"))
+
     # Dozvoljeni origin-i klijenta (CORS i WebSocket), odvojeni zarezom
     CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")]
 
