@@ -1907,3 +1907,89 @@ form .pomoc + .poruka {
     width: 100%;
   }
 }
+
+/* ---------- Top liste na početnoj ---------- */
+.top-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+/* Kod administratora liste dolaze odmah posle brzih linkova */
+.brzi-linkovi + .top-liste {
+  margin-top: 1rem;
+}
+
+.top-lista {
+  margin: 0;
+}
+
+.top-lista ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.top-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0;
+}
+
+.top-lista li + li {
+  border-top: 1px solid var(--ivica);
+}
+
+.top-mesto {
+  flex: none;
+  width: 1.2rem;
+  font-family: var(--font-naslov);
+  font-weight: 600;
+  color: var(--siva);
+  text-align: center;
+}
+
+.top-slika {
+  flex: none;
+  width: 60px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.top-tekst {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-tekst a,
+.top-tekst strong {
+  display: block;
+  font-weight: 700;
+  color: var(--tekst);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.top-tekst a:hover {
+  color: var(--tirkiz);
+}
+
+.top-tekst small {
+  color: var(--siva);
+}
+
+.top-ocena {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+
+.top-ocena svg {
+  color: var(--mamac);
+  fill: currentColor;
+}

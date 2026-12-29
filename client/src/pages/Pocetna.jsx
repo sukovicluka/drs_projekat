@@ -5,6 +5,7 @@ import { porukaGreske } from '../api/klijent'
 import { mojZahtev, posaljiZahtev } from '../api/zahtevi'
 import Ikona from '../components/Ikona'
 import Talasi from '../components/Talasi'
+import TopListe from '../components/TopListe'
 import { useAuth } from '../context/useAuth'
 import { NAZIVI_ULOGA } from '../utils/uloge'
 
@@ -205,6 +206,8 @@ export default function Pocetna() {
       )}
 
       {korisnik.uloga === 'admin' && <AdminPregled />}
+
+      <TopListe />
     </>
   )
 }
