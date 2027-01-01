@@ -1,6 +1,6 @@
 import json
 
-from flask import Blueprint, request
+from flask import Blueprint, current_app, request
 from flask_jwt_extended import current_user, jwt_required
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload, undefer
@@ -8,6 +8,8 @@ from sqlalchemy.orm import selectinload, undefer
 from ..extensions import db
 from ..models import Comment, Favorite, FishSpecies, Location, Rating, Tag, Uloga
 from ..services import top_liste
+from ..services.prognoza import prognoza_za_lokaciju
+from ..workers.ocena_worker import izracunaj_ocene
 from ..services.lokacije import (
     primeni_podatke,
     statistika_lokacija,
@@ -95,6 +97,29 @@ def detalji_lokacije(lokacija_id):
     if greska:
         return greska
     return {"lokacija": _detalji(lokacija)}
+
+
+@locations_bp.get("/<int:lokacija_id>/prognoza")
+@jwt_required()
+def prognoza_lokacije(lokacija_id):
+    """Prognoza za lokaciju sa ocenom povoljnosti po danu.
+
+    Odgovor je uvek 200 (osim za nepostojeću lokaciju): kada prognoza nije dostupna,
+    polje "dostupna" je false i postoji napomena, pa klijent prikazuje poruku, a ostatak stranice radi.
+    """
+    lokacija, greska = _ucitaj_lokaciju(lokacija_id)
+    if greska:
+        return greska
+
+    podaci = prognoza_za_lokaciju(lokacija)
+    if podaci["dani"]:
+        try:
+            podaci["dani"] = izracunaj_ocene(podaci["dani"])
+        except Exception as g:
+            # Prognoza se prikazuje i kada izračunavanje ocene ne uspe
+            current_app.logger.exception("Ocena povoljnosti nije izračunata: %s", g)
+            podaci["dani"] = [{**d, "ocena": None, "kategorija": None, "preporuka": None} for d in podaci["dani"]]
+    return {"prognoza": podaci}
 
 
 @locations_bp.post("")
