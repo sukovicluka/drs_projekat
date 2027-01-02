@@ -16,6 +16,7 @@ import {
 import Avatar from '../../components/Avatar'
 import Ikona from '../../components/Ikona'
 import Polje from '../../components/Polje'
+import Prognoza from '../../components/Prognoza'
 import Zvezdice from '../../components/Zvezdice'
 import { useAuth } from '../../context/useAuth'
 import { formatirajDatum, formatirajDatumVreme } from '../../utils/format'
@@ -331,6 +332,9 @@ export default function LokacijaDetalji() {
           <OcenaIOmiljene lokacija={l} promena={setLokacija} />
         </aside>
       </div>
+
+      {/* Ključ pravi novu komponentu za drugu lokaciju, pa se stanje prognoze ne prenosi */}
+      <Prognoza key={l.id} lokacijaId={l.id} />
 
       <Komentari lokacijaId={l.id} />
     </>

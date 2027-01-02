@@ -682,6 +682,11 @@ textarea {
   color: var(--info);
 }
 
+.poruka.upozorenje {
+  background: var(--mamac-svetli);
+  color: var(--mamac-tamni);
+}
+
 .razlog {
   margin-top: 0.25rem;
   font-style: italic;
@@ -850,7 +855,7 @@ textarea {
 /* Statistike (administrator) */
 .statistike {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -1992,4 +1997,103 @@ form .pomoc + .poruka {
 .top-ocena svg {
   color: var(--mamac);
   fill: currentColor;
+}
+
+/* ---------- Prognoza za ribolov ---------- */
+.prognoza-dani {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dan-prognoze {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--ivica);
+  border-radius: 12px;
+  background: var(--pesak);
+}
+
+.dan-naziv {
+  text-transform: capitalize;
+}
+
+.ocena-povoljnosti {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+}
+
+.ocena-povoljnosti .ocena-broj {
+  font-family: var(--font-naslov);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ocena-povoljnosti small {
+  font-weight: 700;
+}
+
+.ocena-povoljnosti.povoljni {
+  background: var(--uspeh-svetli);
+  color: var(--uspeh);
+}
+
+.ocena-povoljnosti.umereni {
+  background: var(--mamac-svetli);
+  color: var(--mamac-tamni);
+}
+
+.ocena-povoljnosti.nepovoljni {
+  background: var(--greska-svetla);
+  color: var(--greska);
+}
+
+.parametri-prognoze {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.parametri-prognoze div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.parametri-prognoze dt {
+  color: var(--siva);
+}
+
+.parametri-prognoze dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pravac-vetra {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.4rem;
+  color: var(--siva);
+}
+
+.pravac-vetra > span {
+  display: inline-flex;
+}
+
+.preporuka {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--siva);
 }

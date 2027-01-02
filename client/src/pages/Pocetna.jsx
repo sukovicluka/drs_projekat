@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listaKorisnika, listaZahteva } from '../api/admin'
+import { listaZahteva, statistika } from '../api/admin'
 import { porukaGreske } from '../api/klijent'
 import { mojZahtev, posaljiZahtev } from '../api/zahtevi'
 import Ikona from '../components/Ikona'
@@ -111,33 +111,38 @@ function PostaniAutor() {
 
 // Deo za administratora: brojke i brzi linkovi
 function AdminPregled() {
-  const [korisnici, setKorisnici] = useState(null)
+  const [brojke, setBrojke] = useState(null)
   const [naCekanju, setNaCekanju] = useState(null)
 
   useEffect(() => {
-    listaKorisnika().then(setKorisnici).catch(() => setKorisnici([]))
+    statistika().then(setBrojke).catch(() => setBrojke(null))
     listaZahteva('na_cekanju').then((z) => setNaCekanju(z.length)).catch(() => setNaCekanju(0))
   }, [])
 
-  const broj = (uloga) => (korisnici ? korisnici.filter((k) => k.uloga === uloga).length : '–')
+  const broj = (kljuc) => (brojke ? brojke[kljuc] : '–')
 
   return (
     <>
       <div className="statistike">
         <div className="stat">
           <span className="stat-ikona"><Ikona ime="korisnici" /></span>
-          <strong>{korisnici ? korisnici.length : '–'}</strong>
+          <strong>{broj('broj_korisnika')}</strong>
           <small>Ukupno korisnika</small>
         </div>
         <div className="stat">
           <span className="stat-ikona tirkiz"><Ikona ime="pero" /></span>
-          <strong>{broj('autor')}</strong>
+          <strong>{broj('broj_autora')}</strong>
           <small>Autora</small>
         </div>
         <div className="stat">
           <span className="stat-ikona zelena"><Ikona ime="riba" /></span>
-          <strong>{broj('ribolovac')}</strong>
+          <strong>{broj('broj_ribolovaca')}</strong>
           <small>Ribolovaca</small>
+        </div>
+        <div className="stat">
+          <span className="stat-ikona tirkiz"><Ikona ime="lokacija" /></span>
+          <strong>{broj('broj_lokacija')}</strong>
+          <small>Lokacija</small>
         </div>
         <div className={`stat ${naCekanju ? 'upozorenje' : ''}`}>
           <span className="stat-ikona narandzasta"><Ikona ime="zahtev" /></span>

@@ -1,8 +1,9 @@
 from flask import Blueprint, request
 from flask_jwt_extended import current_user
+from sqlalchemy import func
 
 from ..extensions import db
-from ..models import RoleRequest, StatusZahteva, Uloga, User
+from ..models import Location, RoleRequest, StatusZahteva, Uloga, User
 from ..services import top_liste
 from ..services.zahtevi_za_ulogu import GreskaZahteva, obradi_zahtev
 from ..utils.dekoratori import role_required
@@ -15,6 +16,29 @@ admin_bp = Blueprint("admin", __name__)
 def lista_korisnika():
     korisnici = User.query.order_by(User.datum_registracije.desc()).all()
     return {"korisnici": [k.to_dict() for k in korisnici]}
+
+
+@admin_bp.get("/statistika")
+@role_required(Uloga.ADMIN)
+def statistika():
+    """Ukupan broj korisnika platforme (autora i ribolovaca) i ukupan broj lokacija.
+
+    Administratori se ne računaju kao korisnici platforme, jer ne objavljuju lokacije i ne beleže ulov.
+    """
+    po_ulogama = dict(
+        db.session.query(User.uloga, func.count(User.id))
+        .filter(User.uloga.in_((Uloga.AUTOR, Uloga.RIBOLOVAC)))
+        .group_by(User.uloga)
+        .all()
+    )
+    broj_autora = po_ulogama.get(Uloga.AUTOR, 0)
+    broj_ribolovaca = po_ulogama.get(Uloga.RIBOLOVAC, 0)
+    return {
+        "broj_korisnika": broj_autora + broj_ribolovaca,
+        "broj_autora": broj_autora,
+        "broj_ribolovaca": broj_ribolovaca,
+        "broj_lokacija": db.session.query(func.count(Location.id)).scalar(),
+    }
 
 
 @admin_bp.delete("/users/<int:korisnik_id>")

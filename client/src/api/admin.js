@@ -8,3 +8,5 @@ export const listaZahteva = (status) =>
 
 export const odluciOZahtevu = (id, odluka, razlog) =>
   api.put(`/admin/role-requests/${id}`, { odluka, razlog }).then((r) => r.data.zahtev)
+
+export const statistika = () => api.get('/admin/statistika').then((r) => r.data)

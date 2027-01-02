@@ -40,3 +40,6 @@ export const ostaviKomentar = (id, { naslov, tekst }, slika) => {
 
 export const urlSlikeLokacije = (l) => `${API_URL}/api/locations/${l.id}/slika?v=${l.slika_verzija}`
 export const urlSlikeKomentara = (id) => `${API_URL}/api/locations/komentari/${id}/slika`
+
+// Prognoza sa ocenom povoljnosti; učitava se posebno, pa greška ne utiče na ostatak stranice
+export const prognoza = (id) => api.get(`/locations/${id}/prognoza`).then((r) => r.data.prognoza)

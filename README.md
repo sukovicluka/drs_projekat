@@ -161,11 +161,13 @@ Greške se vraćaju kao `{"error": "poruka"}`, a greške validacije dodatno sadr
 | GET | `/locations/<id>/komentari` | prijavljeni | komentari lokacije, najnoviji prvi |
 | POST | `/locations/<id>/komentari` | ribolovac, autor | komentar (multipart: `naslov`, `tekst`, opciono `slika` ulova) |
 | GET | `/locations/komentari/<id>/slika` | svi | slika ulova iz komentara |
+| GET | `/locations/<id>/prognoza` | prijavljeni | prognoza za 5 dana sa ocenom povoljnosti po danu (uvek 200, vidi polja `dostupna` i `aktuelna`) |
 | GET | `/top/lokacije` | prijavljeni | pet najpopularnijih lokacija (iz keša) |
 | GET | `/top/autori` | prijavljeni | pet najbolje ocenjenih autora (iz keša) |
 | POST | `/role-requests` | ribolovac | zahtev za ulogu autora |
 | GET | `/role-requests/moj` | prijavljeni | poslednji sopstveni zahtev |
 | GET | `/admin/users` | admin | lista svih korisnika |
+| GET | `/admin/statistika` | admin | broj korisnika (autora i ribolovaca, bez administratora) i broj lokacija |
 | DELETE | `/admin/users/<id>` | admin | brisanje korisničkog naloga |
 | GET | `/admin/role-requests?status=` | admin | lista zahteva (`na_cekanju`, `odobren`, `odbijen`) |
 | PUT | `/admin/role-requests/<id>` | admin | odluka `{"odluka": "odobren"/"odbijen", "razlog": "..."}` |
@@ -199,6 +201,10 @@ Administratori su u sobi `admin` i primaju događaje `novi_zahtev` i `zahtev_obr
 | `jwt:crna_lista:<jti>` | preostalo trajanje tokena | odjavljeni tokeni |
 | `kes:top:lokacije` | 5 min | pet najpopularnijih lokacija |
 | `kes:top:autori` | 5 min | pet najbolje ocenjenih autora |
+| `kes:prognoza:sveza:<lat>:<lon>` | 30 min | sveža prognoza (koordinate zaokružene na dve decimale) |
+| `kes:prognoza:rezerva:<lat>:<lon>` | 3 dana | poslednja uspešno preuzeta prognoza, za prikaz kada API nije dostupan |
+| `cb:open_meteo` | bez TTL-a | stanje circuit breaker-a (heš sa poljima `stanje`, `greske`, `otvoren_do`) |
+| `cb:open_meteo:proba` | 60 s | obezbeđuje da u poluotvorenom stanju prođe samo jedan probni poziv |
 
 JWT token traje 60 minuta. To je dovoljno za jednu sesiju rada, a dovoljno kratko da ukraden token
 brzo postane neupotrebljiv. Ključ na crnoj listi živi tačno onoliko koliko bi token još važio,
@@ -224,8 +230,63 @@ promene, zastareo podatak ostaje najviše toliko.
 - **Ocena autora** je srednja vrednost prosečnih ocena njegovih ocenjenih lokacija. Svaka ocenjena lokacija vredi jednako,
   a neocenjene se ne računaju. Pri istoj oceni prednost ima autor sa više dobijenih ocena.
 
+## Prognoza za ribolov
+
+Engine preuzima prognozu sa Open-Meteo po koordinatama lokacije (`services/prognoza.py`), za 5 dana:
+minimalnu i maksimalnu temperaturu vazduha, najveću brzinu i preovlađujući pravac vetra i atmosferski pritisak
+(prosek i dnevna promena, izračunati iz satnih vrednosti). Poziv ima timeout od 5 s.
+
+Tok jednog zahteva:
+1. Ako u kešu postoji sveža prognoza, vraća se ona i API se ne poziva.
+2. Inače, ako circuit breaker dozvoljava, prognoza se preuzima i upisuje u keš kao sveža (30 min) i kao rezervna kopija (3 dana).
+3. Ako API ne odgovori ili je circuit breaker otvoren, vraća se rezervna kopija uz napomenu da možda nije aktuelna
+   (`aktuelna: false`). Ako ni nje nema, vraća se `dostupna: false` i poruka da prognoza trenutno nije dostupna.
+
+Na stranici lokacije prognoza se učitava posebnim zahtevom, pa njena greška ne utiče na ostatak stranice.
+
+**TTL:** sveža prognoza važi 30 minuta, jer Open-Meteo osvežava modele na sat vremena, pa češći pozivi ne donose nove podatke.
+Rezervna kopija živi 3 dana, jer posle toga prognoza za naredne dane gubi smisao.
+
+### Circuit breaker
+
+Sopstvena implementacija (`services/circuit_breaker.py`). Stanje je u Redis-u, pa ga dele sve niti i procesi Engine-a.
+
+| Stanje | Ponašanje | Prelaz |
+|---|---|---|
+| zatvoren | pozivi idu normalno, uzastopne greške se broje | posle 3 uzastopne greške → otvoren |
+| otvoren | API se ne poziva, odmah se koristi rezervna kopija | posle 60 s → poluotvoren |
+| poluotvoren | propušta se samo jedan probni poziv | uspeh → zatvoren, neuspeh → otvoren |
+
+Greškom se smatraju timeout, greška mreže, HTTP greška i neočekivan format odgovora. Pragovi se menjaju u `.env`
+(`CB_PRAG_GRESAKA`, `CB_VREME_OTVORENOSTI_SEKUNDI`). Prag od 3 greške ne otvara prekidač zbog jedne slučajne greške,
+a 60 s je dovoljno da se spoljni servis oporavi, a opet kratko da se sveži podaci brzo vrate.
+
+### Ocena povoljnosti
+
+Računa se za svaki dan prognoze (`services/povoljnost.py`):
+
+```
+ocena = 0.40 · T + 0.35 · V + 0.25 · P     (svaki parametar 0-100, rezultat se zaokružuje na ceo broj)
+```
+
+| Parametar | Ulaz | 100 poena | 0 poena | Obrazloženje |
+|---|---|---|---|---|
+| T, temperatura (40%) | t = (min + max) / 2 | 12 °C ≤ t ≤ 22 °C | t ≤ 0 °C ili t ≥ 32 °C | većina slatkovodnih riba je najaktivnija na umerenoj temperaturi; na hladnoći usporava, a na vrućini se povlači u dubinu |
+| V, vetar (35%) | najveća brzina v (km/h) | v ≤ 15 | v ≥ 40 | slab vetar talasa vodu i obogaćuje je kiseonikom, a jak otežava zabacivanje i boravak na vodi |
+| P, stabilnost pritiska (25%) | Δp = max − min u toku dana (hPa) | Δp ≤ 2 | Δp ≥ 10 | nagla promena pritiska znači dolazak fronta, kada riba slabo uzima mamac |
+
+Između granica ocena parametra se menja linearno. Ako neki parametar nedostaje, ocena se računa iz ostalih
+(deli se zbirom njihovih težina). Kategorije: 0–39 nepovoljni, 40–69 umereni, 70–100 povoljni uslovi.
+Preporuka zavisi od kategorije i od parametra sa najnižom ocenom.
+
+Primer: t = 5.65 °C (T = 47), v = 9 km/h (V = 100), Δp = 4 hPa (P = 75) daje 0.40 · 47 + 0.35 · 100 + 0.25 · 75 ≈ 73, povoljni uslovi.
+
 ## Procesi
 
 Imejl obaveštenja (odluka o zahtevu za ulogu autora) šalje zaseban worker proces (`multiprocessing`).
 HTTP zahtev samo stavlja poruku u `multiprocessing.Queue` i odmah vraća odgovor, a worker proces
 preuzima poruke iz reda i šalje ih preko SMTP-a (npr. Gmail sa app password-om).
+
+Ocenu povoljnosti računa zaseban worker proces (`workers/ocena_worker.py`). Koristi se `multiprocessing.Pool`
+sa jednim procesom, koji se pravi pri prvom zahtevu i ostaje aktivan. Ruta za prognozu mu šalje dane prognoze
+i čeka rezultat najviše 10 s. Ako izračunavanje ne uspe, prognoza se i dalje prikazuje, samo bez ocene.
